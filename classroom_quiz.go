@@ -180,7 +180,7 @@ func (a *App) classQuizManage(w http.ResponseWriter, r *http.Request) {
 	videos := make([]classQuizVideo, 0)
 	rows, err = a.db.Query(`SELECT v.id,q.id,v.title,COUNT(qq.id) FROM itube_quizzes q
         JOIN news_app_new_video v ON v.id=q.video_id
-        LEFT JOIN itube_quiz_questions qq ON qq.quiz_id=q.id AND qq.review_status='approved' 
+        LEFT JOIN itube_quiz_questions qq ON qq.quiz_id=q.id AND qq.review_status='approved'
         WHERE q.is_published=TRUE AND v.status='PB'
         GROUP BY v.id,q.id,v.title ORDER BY v.title LIMIT 500`)
 	if err != nil {
