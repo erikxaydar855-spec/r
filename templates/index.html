@@ -160,6 +160,8 @@
             <a href="/admin/schools" class="dropdown-item"><i class="fas fa-school"></i> Maktablar</a>
           {{ else if eq .Role "school" }}
             <a href="/myclasses" class="dropdown-item"><i class="fas fa-school"></i> Mening sinflarim</a>
+          {{ else if eq .Role "class" }}
+            <a href="/class/quizzes" class="dropdown-item"><i class="fas fa-clipboard-list"></i> Sinf testlari va natijalari</a>
           {{ end }}
           {{ if or .IsStaff (eq .Role "uploader") }}
 <a id="itube-video-upload-link" href="/admin/videos#new-video" class="dropdown-item itube-video-upload-link"><i class="fas fa-circle-plus"></i> Video qo&#8216;shish</a>
@@ -175,6 +177,9 @@
   </div>
 </nav>
 
+{{if eq .Role "class"}}
+<div style="max-width:1180px;margin:18px auto 0;padding:0 18px"><a href="/class/quizzes" style="display:inline-flex;background:#e8f1ff;color:#1946a3;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:750">Sinf testlari va o‘quvchilar natijalari &rarr;</a></div>
+{{end}}
 <div class="hero">
   <h1>Bugun <span>yangi ko‘nikmalarni</span><br>o‘rganing</h1>
   <p>Dunyoning eng yaxshi instruktorlari bilan taʼlimingizni oshiring</p>
@@ -260,11 +265,12 @@
         if (data.results && data.results.length > 0) {
           let html = '';
           data.results.forEach(v => {
+            const safeSlug = encodeURIComponent(v.slug).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
             const imgHtml = v.image
-              ? `<img src="${v.image}" alt="${escapeHtml(v.title)}">`
+              ? `<img src="${escapeHtml(v.image)}" alt="${escapeHtml(v.title)}">`
               : '<i class="fas fa-play-circle"></i>';
             html += `
-              <div class="video-card" onclick="window.location.href='/video/${v.slug}'">
+              <div class="video-card" onclick="window.location.href='/video/${safeSlug}'">
                 <div class="thumb">${imgHtml}<div class="play-overlay"><i class="fas fa-play"></i></div></div>
                 <div class="info">
                   <h4>${escapeHtml(v.title)}</h4>

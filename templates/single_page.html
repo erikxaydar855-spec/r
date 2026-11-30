@@ -21,6 +21,10 @@
     .form-card label { display:block; font-weight:600; margin: 10px 0 6px; font-size:14px; color:#1e293b; }
     .form-card input[type="number"], .form-card input[type="text"] { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; }
     .form-card button { background:#006eff; color:#fff; padding:12px; border:none; border-radius:8px; width:100%; font-weight:600; cursor:pointer; margin-top: 14px; }
+    .quiz-action { display:inline-flex; align-items:center; justify-content:center; background:#006eff; color:white; padding:12px 18px; border-radius:9px; text-decoration:none; font-weight:700; margin:6px 8px 6px 0; }
+    .quiz-action:hover,.quiz-action:focus-visible { background:#0055cf; color:white; }
+    .quiz-action-secondary { background:#e2e8f0; color:#0f172a; }
+    .quiz-action-secondary:hover { background:#cbd5e1; color:#0f172a; }
     .success-animation { text-align:center; padding:30px 10px; }
     .success-animation .check-icon { font-size:72px; color:#22c55e; animation:pop 0.5s ease; }
     .success-animation .msg { font-size:22px; font-weight:700; color:#0f172a; margin-top:10px; }
@@ -57,6 +61,7 @@
       .ai-chat button { width:100%; border-radius:12px; }
     }
   </style>
+  <link rel="stylesheet" href="/static/classroom_quiz.css?v=4">
 </head>
 <body>
 <div class="container">
@@ -130,7 +135,34 @@
     </div>
     {{ end }}
 
-    <div class="desc">{{ .New.Body }}</div>
+    {{if eq .Role "class"}}
+    <section class="class-lesson-quiz" aria-label="Sinfning videodars testi">
+      <div class="clq-header"><span class="clq-icon" aria-hidden="true">&#10003;</span><div><h3>Ushbu darsning sinf testi</h3><p>Test admin tomonidan tayyorlangan. Siz faqat o‘quvchini tanlaysiz.</p></div></div>
+      {{if gt .QuizID 0}}
+        <p class="clq-desc">Har bir o‘quvchiga 2 ta turli savol. Admin belgilagan vaqt: <strong>{{.QuizSeconds}} soniya</strong>. Natijalar har bir o‘quvchi nomiga yoziladi.</p>
+        {{if .QuizReady}}
+        <form action="/class/quizzes/open" method="post">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <input type="hidden" name="video_id" value="{{.New.ID}}">
+          <button type="submit" class="clq-main-btn">O‘quvchini tanlash va testni boshlash &rarr;</button>
+        </form>
+        {{else}}
+        <p class="clq-empty">Test hali sinfga tayyor emas. {{.ClassStudentCount}} o‘quvchi uchun {{.QuizApproved}} ta savol tasdiqlangan; har biriga 2 tadan turli savol kerak. Admin savollar bankini to‘ldiradi.</p>
+        {{end}}
+        <a class="clq-secondary" href="/class/quizzes">Sinf testlari va natijalar</a>
+      {{else}}
+        <p class="clq-empty">Bu videodarsga test hali nashr qilinmagan. Videoni ko‘rish va daftarda ishlash mumkin.</p>
+      {{end}}
+    </section>
+    {{else if gt .QuizID 0}}
+      <div class="form-card" aria-label="Videodars uchun test"><h3>Videodars testi</h3>
+        {{if .IsStaff}}<a href="/quiz/{{.QuizID}}" class="quiz-action">Testni ko‘rish</a>
+        {{else if eq .Role "user"}}<a href="/quiz/{{.QuizID}}" class="quiz-action">Shaxsiy testni boshlash</a>
+        {{else}}<a href="/class/quizzes" class="quiz-action">Sinf testlari</a>{{end}}
+      </div>
+    {{end}}
+{{if .IsStaff}}<p><a href="/admin/quizzes?video_id={{.New.ID}}">Bu videoga test savollari qo'shish</a></p>{{end}}
+<div class="desc">{{ .New.Body }}</div>
   </div>
 
   <div class="ai-chat">
@@ -245,7 +277,14 @@
       const name = cb.closest('.student-option').dataset.name;
       const chip = document.createElement('span');
       chip.className = 'student-chip';
-      chip.innerHTML = name + ' <span class="remove" data-id="' + id + '">✕</span>';
+      chip.appendChild(document.createTextNode(name + ' '));
+      const remove = document.createElement('span');
+      remove.className = 'remove';
+      remove.dataset.id = String(id);
+      remove.textContent = '✕';
+      remove.setAttribute('role', 'button');
+      remove.setAttribute('aria-label', 'O‘quvchini olib tashlash');
+      chip.appendChild(remove);
       selectedStudentsBox.appendChild(chip);
     });
   }

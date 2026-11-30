@@ -18,6 +18,8 @@
 <nav class="nav flex-column">
 <a href="/admin/dashboard" class="nav-link active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
 <a href="/admin/videos" class="nav-link"><i class="bi bi-collection-play"></i> Videolar</a>
+<a href="/class/quizzes" class="nav-link"><i class="bi bi-patch-check"></i> Sinf testlari</a>
+<a href="/admin/quizzes" class="nav-link"><i class="bi bi-patch-question"></i> Testlar</a>
 <a href="/admin/manage" class="nav-link"><i class="bi bi-building-gear"></i> Maktab va sinflar</a>
 <a href="/admin/schools" class="nav-link"><i class="bi bi-buildings"></i> Maktablar ro‘yxati</a>
 <a href="/admin/users" class="nav-link"><i class="bi bi-people"></i> Foydalanuvchilar</a>
@@ -30,7 +32,8 @@
 <div class="eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> ITUBE / ADMIN PANEL 2.0</div>
 <h1 id="admin2-welcome">Boshqaruv markazi</h1>
 <p>Ta’lim platformangizdagi videolar, maktablar, sinflar va o‘quvchilar haqida asosiy ko‘rsatkichlar.</p>
-<div class="hero-actions"><a href="/admin/videos#new-video"><i class="bi bi-plus-circle"></i> Video qo‘shish</a><a href="/admin/manage#new-school" class="secondary"><i class="bi bi-building-add"></i> Maktab qo‘shish</a></div>
+<div class="hero-actions"><a href="/class/quizzes" class="nav-link"><i class="bi bi-patch-check"></i> Sinf testlari</a>
+<a href="/admin/quizzes"><i class="bi bi-patch-question"></i> Test yaratish</a><a href="/admin/videos#new-video"><i class="bi bi-plus-circle"></i> Video qo‘shish</a><a href="/admin/manage#new-school" class="secondary"><i class="bi bi-building-add"></i> Maktab qo‘shish</a></div>
 </section>
 <section class="admin2-metrics" aria-label="Umumiy statistika">
 <article class="admin2-metric"><div class="metric-icon"><i class="bi bi-play-btn"></i></div><p class="metric-label">Jami videolar</p><p class="metric-value">{{ .TotalVideos }}</p><p class="metric-foot">Platformadagi barcha videolar</p></article>

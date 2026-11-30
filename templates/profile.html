@@ -100,8 +100,16 @@
     pointer-events: none !important;
 }
 </style>
+<link rel="stylesheet" href="/static/progression.css?v=1">
 </head>
 <body>
+{{if eq .Role "class"}}
+<nav class="p4-quick-nav" aria-label="Sinf boshqaruvi"><a href="/">Videodarslar</a><a href="/class/quizzes">Sinf testlari va natijalari</a></nav>
+{{else if or .IsStaff (eq .Role "school")}}
+<nav class="p4-quick-nav"><a href="/class/quizzes">Sinf testlari</a></nav>
+{{else if eq .Role "user"}}
+<nav class="p4-quick-nav" aria-label="Shaxsiy rivojlanish"><a href="/progress">Ball va yutuqlarim</a><a href="/ranking">Reyting</a></nav>
+{{end}}
 <div class="container">
   <h2><i class="fas fa-user-cog"></i> Profil sozlamalari</h2>
   <p style="color:#64748b; margin-bottom:24px;">Shaxsiy maʼlumotlaringizni boshqaring</p>

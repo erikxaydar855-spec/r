@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinf testlari — ITube</title><link rel="stylesheet" href="/static/classroom_quiz.css?v=4"></head>
+<body class="cq"><main class="cq-page">
+<nav class="cq-nav"><a href="/">Videodarslar</a><a class="cq-active" href="/class/quizzes" aria-current="page">Sinf testlari</a><a href="#cq-history">Natijalar</a><a href="/profile">Sinf profili</a></nav>
+<header class="cq-hero"><span>ITUBE · SINF DARSLARI</span><h1>{{.ClassName}} sinf testlari</h1><p>Admin tayyorlagan videodarsni oching. Testni boshlaganingizda o‘quvchilar ro‘yxati chiqadi — boshqa sozlash kerak emas.</p></header>
+<section class="cq-stats"><article><span>Sinf o‘quvchilari</span><b>{{.StudentCount}}</b></article><article><span>Testli videolar</span><b>{{len .Videos}}</b></article><article><span>Mashg‘ulotlar tarixi</span><b>{{len .History}}</b></article></section>
+<section class="cq-card" id="cq-videos"><div class="cq-heading"><div><h2>Testga tayyor videodarslar</h2><p class="cq-note">Videoni oching va ostidagi «Sinf testini boshlash» tugmasini bosing.</p></div><a class="cq-link" href="/">Barcha videolar</a></div>
+{{if .Videos}}<div class="cq-video-grid">{{range .Videos}}
+<article class="cq-video-tile"><div><span class="cq-mini-label">VIDEODARS</span><h3>{{.Title}}</h3><p class="cq-note">{{.Questions}} ta tasdiqlangan savol · har bir o‘quvchiga {{.Seconds}} soniya</p></div>
+{{if .Ready}}<span class="cq-status cq-completed">Test tayyor</span>{{else}}<span class="cq-status cq-pending">Admin yana savol qo‘shishi kerak ({{.Required}} ta kerak)</span>{{end}}
+<a class="cq-btn cq-btn-outline" href="/video/{{.Slug}}">Videoni ochish &rarr;</a></article>
+{{end}}</div>{{else}}<div class="cq-empty"><h3>Testli videolar hali yo‘q</h3><p>Admin videoga savollar qo‘shib, testni nashr qilishi kerak. Hozircha oddiy videodarslardan foydalanishingiz mumkin.</p><a href="/" class="cq-btn">Videodarslar</a></div>{{end}}
+</section>
+<section class="cq-card" id="cq-history"><div class="cq-heading"><div><h2>Natijalar va mashg‘ulotlar</h2><p class="cq-note">Sinfdagi har bir o‘quvchining natijasi alohida saqlanadi. Bu shaxsiy reyting emas.</p></div></div>
+{{if .History}}<div class="cq-history-list">{{range .History}}<article class="cq-history-item"><div class="cq-history-detail"><h3>{{.VideoTitle}}</h3><p class="cq-note">{{.CreatedAt}} · {{.Done}} / {{.Total}} o‘quvchi yakunlagan</p></div><span class="cq-status {{if eq .State "active"}}cq-pending{{else}}cq-completed{{end}}">{{if eq .State "active"}}Jarayonda{{else}}Yakunlangan{{end}}</span><a class="cq-btn cq-btn-outline" href="/class/quizzes/run?id={{.ID}}">{{if eq .State "active"}}Davom ettirish{{else}}Natijalarni ko‘rish{{end}}</a></article>{{end}}</div>
+{{else}}<div class="cq-empty"><p>Hozircha sinf testi o‘tkazilmagan. Birinchi videodarsni oching.</p></div>{{end}}
+</section></main></body></html>

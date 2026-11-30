@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O'quvchilar reytingi &mdash; ITube</title><link rel="stylesheet" href="/static/progression.css?v=1"></head>
+<body class="p4-body"><main class="p4-page">
+<nav class="p4-nav" aria-label="Asosiy"><a href="/progress">&larr; Natijalarim</a><a href="/profile">Profil</a><a href="/">Videodarslar</a></nav>
+<header class="p4-hero"><span class="p4-kicker">ITUBE / O'QUV REYTINGI</span><h1>Bilimlar reytingi</h1><p>Eng yaxshi natijalaringiz bilan o'sing. Reytingda foydalanuvchining profildagi nomi ko'rsatiladi. Email, manzil va maktab yashiriladi.</p></header>
+<section class="p4-stats p4-stats-two"><article><span>Mening o'rnim</span><strong>{{if gt .MyRank 0}}#{{.MyRank}}{{else}}&mdash;{{end}}</strong><small>Faol foydalanuvchilar orasida</small></article><article><span>Mening ballim</span><strong>{{.MyPoints}}</strong><small>Har xil testlarning eng yaxshi natijalari</small></article></section>
+<section class="p4-panel"><div class="p4-heading"><h2>Barcha foydalanuvchilar ({{.UserCount}})</h2><span>Ball bo'yicha</span></div>
+{{if .Ranks}}<div class="p4-scroll"><table class="p4-table"><thead><tr><th>O'rin</th><th>Ishtirokchi</th><th>Ball</th><th>Testlar</th></tr></thead><tbody>
+{{range .Ranks}}<tr class="{{if .IsMe}}p4-me{{end}}"><td>#{{.Place}}</td><td>{{.Name}}{{if .IsMe}} (Siz){{end}}</td><td><strong>{{.Points}}</strong></td><td>{{.Completed}}</td></tr>{{end}}
+</tbody></table></div>{{else}}<p class="p4-empty">Reyting uchun hali natijalar yo'q.</p>{{end}}
+</section><p class="p4-footnote">Teng ballarda teng o'rin beriladi. Reyting faqat nashrdagi testlar asosida hisoblanadi. Profil nomlari ochiq; email, maktab va boshqa shaxsiy ma'lumotlar yashirilgan. Sinf testlari bu reytingga qo'shilmaydi.</p>
+</main></body></html>

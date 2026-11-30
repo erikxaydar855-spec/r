@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testlar — ITube Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="/static/admin2.css?v=1">
+<link rel="stylesheet" href="/static/quiz_admin2.css?v=1">
+</head>
+<body>
+<div class="container-fluid p-0"><div class="row g-0">
+<aside class="col-md-3 col-lg-2 sidebar">
+<div class="text-center text-white py-3"><h4><i class="bi bi-camera-video"></i> ITube</h4><small>Admin Panel 2.0</small></div>
+<hr class="border-secondary">
+<nav class="nav flex-column">
+<a href="/admin/dashboard" class="nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+<a href="/admin/videos" class="nav-link"><i class="bi bi-collection-play"></i> Videolar</a>
+<a href="/admin/quizzes" class="nav-link active" aria-current="page"><i class="bi bi-patch-question"></i> Testlar</a>
+<a href="/class/quizzes" class="nav-link"><i class="bi bi-people"></i> Sinf testlari</a>
+<a href="/admin/manage" class="nav-link"><i class="bi bi-building-gear"></i> Maktab va sinflar</a>
+<a href="/admin/schools" class="nav-link"><i class="bi bi-buildings"></i> Maktablar ro'yxati</a>
+<a href="/admin/users" class="nav-link"><i class="bi bi-people"></i> Foydalanuvchilar</a>
+<a href="/" class="nav-link"><i class="bi bi-globe2"></i> Saytga o'tish</a>
+<a href="/logout" class="nav-link"><i class="bi bi-box-arrow-right"></i> Chiqish</a>
+</nav></aside>
+<main class="col-md-9 col-lg-10 main-content qadmin">
+<header class="qhero"><div><div class="qeyebrow">ITUBE / TESTLAR BOSHQARUVI</div><h1>Interaktiv testlar</h1><p>Videodarslarga savol biriktiring, tahrirlang, nashr qiling va natijalarni kuzating.</p></div><a class="qbtn qbtn-light" href="/admin/videos">Videolar <i class="bi bi-arrow-up-right"></i></a></header>
+{{if .Notice}}<div class="qnotice" role="status"><i class="bi bi-check-circle"></i> {{.Notice}}</div>{{end}}
+<section class="qmetrics" aria-label="Testlar statistikasi">
+<article><span>Jami testlar</span><strong>{{.Stats.Quizzes}}</strong><small>Savollar biriktirilgan videolar</small></article>
+<article><span>Nashr holatida</span><strong>{{.Stats.Published}}</strong><small>O'quvchilarga ko'rinishi mumkin</small></article>
+<article><span>Test topshirishlar</span><strong>{{.Stats.Attempts}}</strong><small>Barcha saqlangan natijalar</small></article>
+</section>
+<section class="qpanel" aria-labelledby="all-quizzes"><div class="qpanel-top"><div><h2 id="all-quizzes">Videolar va testlar</h2><p>Nashr etilgan videolardan birini tanlab test qo'shing.</p></div><strong>{{.Total}} ta video</strong></div>
+<form class="qfilters" action="/admin/quizzes" method="get"><label class="qfield"><span>Video nomi bo'yicha qidirish</span><input type="search" name="search" value="{{.Search}}" maxlength="100" placeholder="Masalan: 6-sinf matematika"></label>
+<label class="qfield"><span>Test holati</span><select name="status"><option value="all" {{if eq .Status "all"}}selected{{end}}>Hammasi</option><option value="published" {{if eq .Status "published"}}selected{{end}}>Nashrdagi testlar</option><option value="draft" {{if eq .Status "draft"}}selected{{end}}>Qoralama / savolsiz</option><option value="none" {{if eq .Status "none"}}selected{{end}}>Test qo'shilmagan</option></select></label>
+<button class="qbtn" type="submit"><i class="bi bi-search"></i> Qidirish</button><a class="qbtn qbtn-quiet" href="/admin/quizzes">Tozalash</a></form>
+<div class="qtable-scroll"><table class="qtable"><thead><tr><th>Videodars</th><th>Savollar</th><th>Holat</th><th>Topshirishlar</th><th></th></tr></thead><tbody>
+{{range .Videos}}<tr><td class="qvideo-title">{{.Title}}</td><td>{{.QuestionCount}}</td><td>{{if eq .State "Nashrda"}}<span class="qstatus is-live">Nashrda</span>{{else if eq .State "Qoralama"}}<span class="qstatus">Qoralama</span>{{else if eq .State "Savolsiz"}}<span class="qstatus">Savolsiz</span>{{else}}<span class="qstatus is-none">Test yo'q</span>{{end}}</td><td>{{.AttemptCount}}</td><td><a class="qbtn qbtn-small" href="/admin/quizzes?video_id={{.ID}}">{{if eq .QuizID 0}}Test qo'shish{{else}}Boshqarish{{end}}</a></td></tr>
+{{else}}<tr><td colspan="5" class="qempty">Qidiruv bo'yicha video topilmadi.</td></tr>{{end}}
+</tbody></table></div>
+{{if or .HasPrev .HasNext}}<div class="qpages"><span>{{.Page}}-sahifa</span><div>{{if .HasPrev}}<a href="{{.PrevURL}}">&larr; Oldingi</a>{{end}}{{if .HasNext}}<a href="{{.NextURL}}">Keyingi &rarr;</a>{{end}}</div></div>{{end}}
+</section>
+{{if gt .Selected.ID 0}}
+<section class="qpanel" id="quiz-editor"><div class="qpanel-top"><div><p class="qeyebrow">TANLANGAN VIDEODARS</p><h2>{{.Selected.Title}}</h2><p>Holat: <strong>{{.Selected.State}}</strong> &middot; Savollar: <strong>{{.Selected.QuestionCount}} / 250</strong></p></div><a href="/admin/quizzes">Yopish</a></div>
+<div class="qactionrow">
+{{if and (gt .Selected.QuizID 0) .Selected.Published (gt .Selected.QuestionCount 0)}}<a class="qbtn qbtn-outline" href="/quiz/{{.Selected.QuizID}}" target="_blank" rel="noopener">Testni ochish <i class="bi bi-box-arrow-up-right"></i></a>{{end}}
+{{if gt .Selected.QuizID 0}}
+<form method="post" action="/admin/quizzes/publish"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="video_id" value="{{.Selected.ID}}">{{if .Selected.Published}}<input type="hidden" name="action" value="draft"><button type="submit" class="qbtn qbtn-outline">Qoralamaga o'tkazish</button>{{else}}{{if gt .Selected.QuestionCount 0}}<input type="hidden" name="action" value="publish"><button type="submit" class="qbtn qbtn-green">Testni nashr qilish</button>{{end}}{{end}}</form>
+{{end}}
+</div>
+{{if gt .Selected.QuizID 0}}
+<div class="q-time-config"><h3>Sinf testi uchun vaqt</h3>
+<p>Bir o‘quvchi 2 ta savolga qancha vaqt ajratishini admin belgilaydi. Sinf o‘qituvchisi bu sozlamani o‘zgartirmaydi.</p>
+<form action="/admin/quizzes/time" method="post" class="q-time-form">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<input type="hidden" name="video_id" value="{{.Selected.ID}}">
+<label for="quiz-seconds">Vaqt (soniya)</label>
+<input id="quiz-seconds" type="number" name="seconds" min="15" max="300" required value="{{.Selected.Seconds}}">
+<button type="submit" class="qbtn">Vaqtni saqlash</button></form></div>
+{{end}}
+<p class="qhint"><i class="bi bi-info-circle"></i> Yangi test avval qoralama bo'ladi. Nashr qilishdan oldin savollarni tekshiring. Tahrirlash eski natijalarni o'zgartirmaydi.</p>
+</section>
+{{if lt (len .Questions) 250}}
+<section class="qpanel"><h2><i class="bi bi-plus-circle text-primary"></i> Yangi savol qo'shish</h2>
+<form method="post" action="/admin/quizzes/question/add" class="qeditor"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="video_id" value="{{.Selected.ID}}">
+<label>Savol matni<textarea name="body" maxlength="1000" required placeholder="Masalan: 1/2 + 1/4 = ?"></textarea></label>
+<div class="qanswers"><label>A javob<input type="text" name="a" maxlength="300" required></label><label>B javob<input type="text" name="b" maxlength="300" required></label><label>C javob<input type="text" name="c" maxlength="300" required></label><label>D javob<input type="text" name="d" maxlength="300" required></label></div>
+<label>To'g'ri javob<select name="correct" required><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label>
+<button type="submit" class="qbtn"><i class="bi bi-check2-circle"></i> Savolni saqlash</button></form></section>
+{{end}}
+<section class="qpanel qquestions-list"><h2><i class="bi bi-list-ol text-primary"></i> Saqlangan savollar</h2>
+{{range $i,$q := .Questions}}<article class="qquestion"><div class="qquestion-head"><span class="qquestion-num">Savol</span><h3>{{$q.Body}}</h3></div><div class="qanswers-preview"><div>A. {{$q.A}}</div><div>B. {{$q.B}}</div><div>C. {{$q.C}}</div><div>D. {{$q.D}}</div></div><p class="qcorrect"><i class="bi bi-check-circle-fill"></i> To'g'ri javob: {{$q.Correct}}</p>
+<details class="qedit-details"><summary><i class="bi bi-pencil-square"></i> Savolni tahrirlash</summary>
+<form class="qeditor" method="post" action="/admin/quizzes/question/edit"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="video_id" value="{{$.Selected.ID}}"><input type="hidden" name="question_id" value="{{$q.ID}}">
+<label>Savol matni<textarea name="body" maxlength="1000" required>{{$q.Body}}</textarea></label>
+<div class="qanswers"><label>A javob<input name="a" type="text" maxlength="300" value="{{$q.A}}" required></label><label>B javob<input name="b" type="text" maxlength="300" value="{{$q.B}}" required></label><label>C javob<input name="c" type="text" maxlength="300" value="{{$q.C}}" required></label><label>D javob<input name="d" type="text" maxlength="300" value="{{$q.D}}" required></label></div>
+<label>To'g'ri javob<select name="correct"><option value="A" {{if eq $q.Correct "A"}}selected{{end}}>A</option><option value="B" {{if eq $q.Correct "B"}}selected{{end}}>B</option><option value="C" {{if eq $q.Correct "C"}}selected{{end}}>C</option><option value="D" {{if eq $q.Correct "D"}}selected{{end}}>D</option></select></label>
+<button type="submit" class="qbtn">O'zgarishlarni saqlash</button></form>
+</details>
+<form class="qdelete-form" method="post" action="/admin/quizzes/question/delete" onsubmit="return confirm(&quot;Savolni o&#39;chirasizmi?&quot;)"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="video_id" value="{{$.Selected.ID}}"><input type="hidden" name="question_id" value="{{$q.ID}}"><button class="qbtn qbtn-danger" type="submit"><i class="bi bi-trash"></i> Savolni o'chirish</button></form>
+</article>{{else}}<p class="qempty">Hali savollar yo'q. Yuqoridagi formadan birinchi savolni yarating.</p>{{end}}
+</section>
+{{if gt .Selected.QuizID 0}}<section class="qpanel"><div class="qpanel-top"><div><h2><i class="bi bi-graph-up text-primary"></i> Natijalar</h2><p>O'quvchilarning shu test bo'yicha urinishlari.</p></div><div class="qresultstats"><strong>{{.AttemptTotal}}</strong> urinish &middot; <strong>{{.Average}}%</strong> o'rtacha</div></div>
+<div class="qtable-scroll"><table class="qtable"><thead><tr><th>Foydalanuvchi</th><th>To'g'ri javob</th><th>Sana</th></tr></thead><tbody>{{range .Attempts}}<tr><td>{{.Username}}</td><td>{{.Correct}} / {{.Total}}</td><td>{{.Date}}</td></tr>{{else}}<tr><td colspan="3" class="qempty">Hali test topshirilmagan.</td></tr>{{end}}</tbody></table></div><p class="qhint">So'nggi 12 urinish ko'rsatiladi. Oldingi natijalar bazada saqlanadi.</p></section>{{end}}
+{{end}}
+</main></div></div>
+</body></html>

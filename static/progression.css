@@ -1,0 +1,25 @@
+/* ITube Phase 4: namespaced progression and ranking styles */
+:root { color-scheme: light; }
+.p4-body{margin:0;background:#f2f6fd;color:#10203c;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.p4-body *{box-sizing:border-box}
+.p4-page{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+.p4-nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.p4-nav a,.p4-quick-nav a{background:#fff;color:#1658cb;text-decoration:none;font-weight:700;border:1px solid #dbe5f3;padding:10px 15px;border-radius:12px}
+.p4-nav a:hover,.p4-quick-nav a:hover{background:#ebf3ff}
+.p4-hero{border-radius:22px;background:linear-gradient(120deg,#0e3b83,#2563eb);color:white;padding:34px 32px;margin-bottom:22px}
+.p4-hero h1{margin:6px 0 10px;font-size:clamp(24px,4vw,37px);line-height:1.2}
+.p4-hero p{margin:0;max-width:660px;color:#e7efff}
+.p4-kicker{font-size:11px;font-weight:800;letter-spacing:.13em;color:#cce0ff}
+.p4-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.p4-stats-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p4-stats article,.p4-panel{background:white;border:1px solid #e0e8f4;border-radius:18px;padding:23px;box-shadow:0 6px 22px rgba(21,47,92,.045)}
+.p4-stats span{display:block;color:#64748b;font-weight:700;font-size:13px}.p4-stats strong{display:block;font-size:33px;color:#174cc3;margin-top:4px}.p4-stats small{display:block;color:#657791}
+.p4-panel{margin-bottom:18px}.p4-heading{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}.p4-heading h2{margin:0;font-size:21px}.p4-heading span{font-size:13px;color:#64748b}
+.p4-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.p4-badge{padding:19px;border:1px solid #dbe5f3;border-radius:14px;background:#f8faff}
+.p4-badge-icon{display:grid;place-items:center;border-radius:12px;background:#e8efff;width:40px;height:40px;color:#2258b9;font-size:25px}
+.p4-badge h3{font-size:16px;margin:12px 0 3px}.p4-badge p{font-size:13px;margin:0 0 12px;color:#62718b}.p4-badge small{font-weight:700}
+.p4-earned{background:#edf8f1;border-color:#c2e7cd}.p4-earned .p4-badge-icon{background:#d1f0db;color:#137c41}.p4-earned small{color:#147b43}.p4-locked{opacity:.65}
+.p4-scroll{overflow-x:auto}.p4-table{width:100%;border-collapse:collapse;min-width:560px;text-align:left}.p4-table th{padding:12px;color:#65748b;border-bottom:1px solid #dfe8f2;font-size:12px;text-transform:uppercase}.p4-table td{padding:13px 12px;border-bottom:1px solid #edf1f7}.p4-table td:first-child{font-weight:650}.p4-me{background:#eaf2ff}.p4-table strong{color:#1857c6}.p4-empty{color:#65748b;padding:20px 0}.p4-footnote{color:#63748b;font-size:12px}
+.p4-quick-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:16px auto;max-width:700px;padding:0 12px}
+@media(max-width:640px){.p4-page{padding:18px 12px 46px}.p4-hero{padding:25px 18px}.p4-stats,.p4-stats-two{grid-template-columns:1fr}.p4-panel,.p4-stats article{padding:18px}}

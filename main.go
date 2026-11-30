@@ -107,15 +107,15 @@ type Category struct {
 }
 
 type User struct {
-	ID       int
-	Username string
-	Password string
-	Email    string
+	ID            int
+	Username      string
+	Password      string
+	Email         string
 	EmailVerified bool
-	Region   string
-	Role     string
-	IsStaff  bool
-	IsActive bool
+	Region        string
+	Role          string
+	IsStaff       bool
+	IsActive      bool
 }
 
 type SchoolProfile struct {
@@ -334,6 +334,12 @@ func main() {
 	db := &DB{DB: rawDB}
 
 	if err := ensureSchema(db); err != nil {
+		log.Fatal(err)
+	}
+	if err := ensureQuizSchema(db); err != nil {
+		log.Fatal(err)
+	}
+	if err := ensureClassQuizSchema(db); err != nil {
 		log.Fatal(err)
 	}
 	if err := ensureAccountSchema(db); err != nil {
@@ -689,6 +695,25 @@ func (a *App) routes() http.Handler {
 	r.Get("/search", a.searchHandler)
 	r.Get("/search-api", a.searchAPIHandler)
 	r.Get("/video/{slug}", a.newsDetailHandler)
+	r.Get("/admin/quizzes", a.quizAdminPage)
+	r.Get("/class/quizzes", a.classQuizLanding)
+	r.Post("/class/quizzes/open", a.classQuizOpenVideo)
+	r.Post("/admin/quizzes/time", a.classQuizAdminTime)
+	r.Post("/class/quizzes/create", a.classQuizCreate)
+	r.Get("/class/quizzes/run", a.classQuizRunPage)
+	r.Post("/class/quizzes/start", a.classQuizStart)
+	r.Get("/class/quizzes/take", a.classQuizTake)
+	r.Post("/class/quizzes/submit", a.classQuizSubmit)
+	r.Post("/class/quizzes/close", a.classQuizClose)
+	r.Post("/admin/quizzes/question/add", a.quizAdminAddQuestion)
+	r.Post("/admin/quizzes/question/delete", a.quizAdminDeleteQuestion)
+	r.Post("/admin/quizzes/question/edit", a.quizAdminEditQuestion)
+	r.Post("/admin/quizzes/publish", a.quizAdminSetPublished)
+	r.Get("/quiz/result/{id}", a.quizResultPage)
+	r.Get("/progress", a.phase4ProgressPage)
+	r.Get("/ranking", a.phase4RankingPage)
+	r.Get("/quiz/{id}", a.quizTakePage)
+	r.Post("/quiz/{id}/submit", a.quizSubmit)
 
 	r.Post("/api/progress", a.progressHandler)
 	r.Post("/api/lesson", a.lessonStatHandler)
@@ -953,29 +978,45 @@ func (a *App) registerGetHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) authRegisterHandler(w http.ResponseWriter, r *http.Request) {
-    if err:=r.ParseForm();err!=nil {http.Error(w,"bad form",400);return}
-    if !a.verifyCSRFToken(r) {http.Error(w,"csrf",403);return}
-    username:=strings.TrimSpace(r.FormValue("username"))
-    password:=r.FormValue("password")
-    email,validEmail:=accountEmail(r.FormValue("email"))
-    region,validRegion:=accountRegion(r.FormValue("region"))
-    if len([]rune(username))<3 || len([]rune(username))>80 || len([]rune(password))<12 || len(password)>256 || !validEmail || !validRegion {
-        a.render(w,r,"register.html",map[string]any{"Error":"Username 3+ belgi, parol 12+ belgi, email va viloyat talab qilinadi."});return
-    }
-    hash,err:=djangoHashPassword(password,720000)
-    if err!=nil {http.Error(w,"password error",500);return}
-    var id int
-    err=a.db.QueryRow(`INSERT INTO auth_user(username,password,email,region,role,is_staff,is_active,email_verified)
-      VALUES(?,?,?,?,'user',0,1,FALSE) RETURNING id`,username,hash,email,region).Scan(&id)
-    if err!=nil {a.render(w,r,"register.html",map[string]any{"Error":"Username band yoki ma'lumotlarni saqlashda xatolik."});return}
-    session,_:=a.store.Get(r,"itube_session")
-    session.Values["user_id"]=id
-    session.Values["username"]=username
-    session.Values["is_staff"]=false
-    session.Values["role"]="user"
-    session.Values["account_version"]=1
-    if err=session.Save(r,w);err!=nil {http.Error(w,"session",500);return}
-    http.Redirect(w,r,"/profile?notice=need-verify",303)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "bad form", 400)
+		return
+	}
+	if !a.verifyCSRFToken(r) {
+		http.Error(w, "csrf", 403)
+		return
+	}
+	username := strings.TrimSpace(r.FormValue("username"))
+	password := r.FormValue("password")
+	email, validEmail := accountEmail(r.FormValue("email"))
+	region, validRegion := accountRegion(r.FormValue("region"))
+	if len([]rune(username)) < 3 || len([]rune(username)) > 80 || len([]rune(password)) < 12 || len(password) > 256 || !validEmail || !validRegion {
+		a.render(w, r, "register.html", map[string]any{"Error": "Username 3+ belgi, parol 12+ belgi, email va viloyat talab qilinadi."})
+		return
+	}
+	hash, err := djangoHashPassword(password, 720000)
+	if err != nil {
+		http.Error(w, "password error", 500)
+		return
+	}
+	var id int
+	err = a.db.QueryRow(`INSERT INTO auth_user(username,password,email,region,role,is_staff,is_active,email_verified)
+      VALUES(?,?,?,?,'user',0,1,FALSE) RETURNING id`, username, hash, email, region).Scan(&id)
+	if err != nil {
+		a.render(w, r, "register.html", map[string]any{"Error": "Username band yoki ma'lumotlarni saqlashda xatolik."})
+		return
+	}
+	session, _ := a.store.Get(r, "itube_session")
+	session.Values["user_id"] = id
+	session.Values["username"] = username
+	session.Values["is_staff"] = false
+	session.Values["role"] = "user"
+	session.Values["account_version"] = 1
+	if err = session.Save(r, w); err != nil {
+		http.Error(w, "session", 500)
+		return
+	}
+	http.Redirect(w, r, "/profile?notice=need-verify", 303)
 }
 
 func (a *App) authLoginHandler(w http.ResponseWriter, r *http.Request) {
@@ -1009,9 +1050,9 @@ func (a *App) authLoginHandler(w http.ResponseWriter, r *http.Request) {
 	session.Values["username"] = user.Username
 	session.Values["is_staff"] = isStaff == 1
 	session.Values["role"] = role
-    var accountVersion int
-    a.stampAccountSession(user.ID,&accountVersion)
-    session.Values["account_version"] = accountVersion
+	var accountVersion int
+	a.stampAccountSession(user.ID, &accountVersion)
+	session.Values["account_version"] = accountVersion
 	session.Save(r, w)
 	if isStaff == 1 {
 		http.Redirect(w, r, "/admin/dashboard", http.StatusSeeOther)
@@ -1074,9 +1115,9 @@ func (a *App) schoolLoginHandler(w http.ResponseWriter, r *http.Request) {
 	session.Values["user_id"] = userID
 	session.Values["username"] = username
 	session.Values["role"] = role
-    var accountVersion int
-    a.stampAccountSession(userID,&accountVersion)
-    session.Values["account_version"] = accountVersion
+	var accountVersion int
+	a.stampAccountSession(userID, &accountVersion)
+	session.Values["account_version"] = accountVersion
 	session.Values["is_staff"] = false
 	delete(session.Values, "class_id")
 	if role == "class" {
@@ -1373,12 +1414,20 @@ func (a *App) newsDetailHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var quizID, quizSeconds, quizApproved int
+	_ = a.db.QueryRow(`SELECT q.id, q.seconds_per_student,
+        (SELECT COUNT(DISTINCT LOWER(BTRIM(x.body))) FROM itube_quiz_questions x
+          WHERE x.quiz_id=q.id AND x.review_status='approved')
+        FROM itube_quizzes q WHERE q.video_id=? AND q.is_published=TRUE
+          AND EXISTS (SELECT 1 FROM itube_quiz_questions x WHERE x.quiz_id=q.id AND x.review_status='approved')`, video.ID).
+		Scan(&quizID, &quizSeconds, &quizApproved)
+	classStudentCount := len(classStudents)
+	quizReady := quizID > 0 && classStudentCount > 0 && quizApproved >= 2*classStudentCount
 	a.render(w, r, "single_page.html", map[string]any{
-		"New":           video,
-		"Progress":      progress,
-		"Role":          role,
-		"ClassID":       classID,
-		"ClassStudents": classStudents,
+		"New": video, "Progress": progress,
+		"QuizID": quizID, "QuizSeconds": quizSeconds, "QuizApproved": quizApproved,
+		"QuizReady": quizReady, "ClassStudentCount": classStudentCount,
+		"Role": role, "ClassID": classID, "ClassStudents": classStudents,
 	})
 }
 
@@ -1574,18 +1623,24 @@ func (a *App) profileHandler(w http.ResponseWriter, r *http.Request) {
 		schoolOrClass = className
 	}
 	var emailVerified bool
-    _=a.db.QueryRow(`SELECT email_verified FROM auth_user WHERE id=?`,userID).Scan(&emailVerified)
-    notice:=""
-    switch r.URL.Query().Get("notice") {
-    case "saved":notice="Ma'lumot saqlandi. Emailni tasdiqlang."
-    case "verified":notice="Email tasdiqlandi."
-    case "sent":notice="Tasdiqlash kodi emailga yuborildi."
-    case "wrong-code":notice="Kod noto'g'ri yoki muddati tugagan."
-    case "need-email","need-verify":notice="Parolni tiklash uchun emailingizni tasdiqlang."
-    case "mail-error":notice="Xat yuborilmadi. SMTP sozlamalarini tekshiring yoki keyin qayta urinib ko'ring."
-    }
-    a.render(w, r, "profile.html", map[string]any{
-        "Email":user.Email,"Region":user.Region,"EmailVerified":emailVerified,"Notice":notice,
+	_ = a.db.QueryRow(`SELECT email_verified FROM auth_user WHERE id=?`, userID).Scan(&emailVerified)
+	notice := ""
+	switch r.URL.Query().Get("notice") {
+	case "saved":
+		notice = "Ma'lumot saqlandi. Emailni tasdiqlang."
+	case "verified":
+		notice = "Email tasdiqlandi."
+	case "sent":
+		notice = "Tasdiqlash kodi emailga yuborildi."
+	case "wrong-code":
+		notice = "Kod noto'g'ri yoki muddati tugagan."
+	case "need-email", "need-verify":
+		notice = "Parolni tiklash uchun emailingizni tasdiqlang."
+	case "mail-error":
+		notice = "Xat yuborilmadi. SMTP sozlamalarini tekshiring yoki keyin qayta urinib ko'ring."
+	}
+	a.render(w, r, "profile.html", map[string]any{
+		"Email": user.Email, "Region": user.Region, "EmailVerified": emailVerified, "Notice": notice,
 
 		"Username": user.Username, "Avatar": avatar,
 		"SchoolOrClass": schoolOrClass, "Role": role,
@@ -1629,26 +1684,48 @@ func (a *App) uploadAvatarHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) updatePasswordHandler(w http.ResponseWriter, r *http.Request) {
-    userID,ok:=a.currentUserID(r);if !ok {http.Error(w,"unauthorized",401);return}
-    session,_:=a.store.Get(r,"itube_session")
-    expected,_:=session.Values["csrf_token"].(string)
-    if expected=="" || r.Header.Get("X-CSRF-Token")!=expected {http.Error(w,"csrf",403);return}
-    var payload struct { Current string `json:"current"`; New string `json:"new"` }
-    if err:=json.NewDecoder(http.MaxBytesReader(w,r.Body,8192)).Decode(&payload);err!=nil {http.Error(w,"json",400);return}
-    if len([]rune(payload.New))<12 || len(payload.New)>256 || (a.currentUserIsStaff(r) && len([]rune(payload.New))<16) {
-        writeJSON(w,map[string]any{"status":"error","error":"Parol kamida 12 belgi, admin uchun 16 belgi bo'lsin."});return
-    }
-    var oldHash string
-    if err:=a.db.QueryRow(`SELECT password FROM auth_user WHERE id=?`,userID).Scan(&oldHash);err!=nil || !djangoCheckPassword(oldHash,payload.Current) {
-        writeJSON(w,map[string]any{"status":"error","error":"Joriy parol noto'g'ri"});return
-    }
-    newHash,err:=djangoHashPassword(payload.New,720000);if err!=nil {http.Error(w,"hash",500);return}
-    if _,err=a.db.Exec(`UPDATE auth_user SET password=?,session_version=session_version+1 WHERE id=?`,newHash,userID);err!=nil {http.Error(w,"db",500);return}
-    var ver int
-    a.stampAccountSession(userID,&ver)
-    session.Values["account_version"]=ver
-    _=session.Save(r,w)
-    writeJSON(w,map[string]any{"status":"ok"})
+	userID, ok := a.currentUserID(r)
+	if !ok {
+		http.Error(w, "unauthorized", 401)
+		return
+	}
+	session, _ := a.store.Get(r, "itube_session")
+	expected, _ := session.Values["csrf_token"].(string)
+	if expected == "" || r.Header.Get("X-CSRF-Token") != expected {
+		http.Error(w, "csrf", 403)
+		return
+	}
+	var payload struct {
+		Current string `json:"current"`
+		New     string `json:"new"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&payload); err != nil {
+		http.Error(w, "json", 400)
+		return
+	}
+	if len([]rune(payload.New)) < 12 || len(payload.New) > 256 || (a.currentUserIsStaff(r) && len([]rune(payload.New)) < 16) {
+		writeJSON(w, map[string]any{"status": "error", "error": "Parol kamida 12 belgi, admin uchun 16 belgi bo'lsin."})
+		return
+	}
+	var oldHash string
+	if err := a.db.QueryRow(`SELECT password FROM auth_user WHERE id=?`, userID).Scan(&oldHash); err != nil || !djangoCheckPassword(oldHash, payload.Current) {
+		writeJSON(w, map[string]any{"status": "error", "error": "Joriy parol noto'g'ri"})
+		return
+	}
+	newHash, err := djangoHashPassword(payload.New, 720000)
+	if err != nil {
+		http.Error(w, "hash", 500)
+		return
+	}
+	if _, err = a.db.Exec(`UPDATE auth_user SET password=?,session_version=session_version+1 WHERE id=?`, newHash, userID); err != nil {
+		http.Error(w, "db", 500)
+		return
+	}
+	var ver int
+	a.stampAccountSession(userID, &ver)
+	session.Values["account_version"] = ver
+	_ = session.Save(r, w)
+	writeJSON(w, map[string]any{"status": "ok"})
 }
 
 func (a *App) updateClassHandler(w http.ResponseWriter, r *http.Request) {
@@ -1656,10 +1733,16 @@ func (a *App) updateClassHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", 405)
 		return
 	}
-    session,_:=a.store.Get(r,"itube_session")
-    csrf,_:=session.Values["csrf_token"].(string)
-    if csrf=="" || r.Header.Get("X-CSRF-Token")!=csrf {http.Error(w,"csrf",403);return}
-    if !a.currentUserIsStaff(r) && a.currentUserRole(r)!="school" {http.Error(w,"forbidden",403);return}
+	session, _ := a.store.Get(r, "itube_session")
+	csrf, _ := session.Values["csrf_token"].(string)
+	if csrf == "" || r.Header.Get("X-CSRF-Token") != csrf {
+		http.Error(w, "csrf", 403)
+		return
+	}
+	if !a.currentUserIsStaff(r) && a.currentUserRole(r) != "school" {
+		http.Error(w, "forbidden", 403)
+		return
+	}
 	userID, ok := a.currentUserID(r)
 	if !ok {
 		http.Error(w, "unauthorized", 401)

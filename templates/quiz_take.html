@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITube - Test</title><link rel="stylesheet" href="/static/quiz.css"></head>
+<body><main class="page"><header class="top"><a href="/video/{{.Slug}}">&larr; Videodarsga qaytish</a>
+<h1>Videodars testi</h1><p class="video-title">{{.Title}}</p><p>{{len .Questions}} ta savol. Har bir savolga bitta javob tanlang.</p></header>
+<form method="post" action="/quiz/{{.QuizID}}/submit">
+<input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+{{range $i,$q := .Questions}}<fieldset class="panel question"><legend class="sr-only">{{ $q.Body }}</legend><p class="question-number">Savol</p><h2 class="question-title">{{ $q.Body }}</h2>
+<label class="option"><input type="radio" name="q_{{$q.ID}}" value="A" required> <span>A) {{$q.A}}</span></label>
+<label class="option"><input type="radio" name="q_{{$q.ID}}" value="B" required> <span>B) {{$q.B}}</span></label>
+<label class="option"><input type="radio" name="q_{{$q.ID}}" value="C" required> <span>C) {{$q.C}}</span></label>
+<label class="option"><input type="radio" name="q_{{$q.ID}}" value="D" required> <span>D) {{$q.D}}</span></label>
+</fieldset>{{end}}
+<button type="submit" class="big-btn">Javoblarni tekshirish</button>
+</form></main></body></html>

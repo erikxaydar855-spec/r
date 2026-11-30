@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mening yutuqlarim &mdash; ITube</title><link rel="stylesheet" href="/static/progression.css?v=1"></head>
+<body class="p4-body"><main class="p4-page">
+<nav class="p4-nav" aria-label="Asosiy"><a href="/profile">&larr; Profil</a><a href="/ranking">Reyting</a><a href="/">Videodarslar</a></nav>
+<header class="p4-hero"><span class="p4-kicker">ITUBE / SHAXSIY RIVOJLANISH</span><h1>Mening natijalarim</h1><p>Har bir testning eng yaxshi natijasi hisobga olinadi. Bitta testdan ko'pi bilan 100 ball.</p></header>
+<section class="p4-stats" aria-label="Umumiy ko'rsatkichlar">
+<article><span>Jami ball</span><strong>{{.Points}}</strong><small>Eng yaxshi natijalar yig'indisi</small></article>
+<article><span>Yakunlangan testlar</span><strong>{{.Completed}}</strong><small>Turli videodars testlari</small></article>
+<article><span>90% va undan yuqori</span><strong>{{.Excellent}}</strong><small>A'lo natijali testlar</small></article>
+</section>
+<section class="p4-panel"><div class="p4-heading"><h2>Yutuqlarim</h2><span>O'quvdagi marralar</span></div>
+<div class="p4-badges">{{range .Badges}}<article class="p4-badge {{if .Earned}}p4-earned{{else}}p4-locked{{end}}"><span class="p4-badge-icon" aria-hidden="true">{{if .Earned}}&#9733;{{else}}&#9675;{{end}}</span><h3>{{.Name}}</h3><p>{{.Detail}}</p><small>{{if .Earned}}Qo'lga kiritildi{{else}}Hali ochilmagan{{end}}</small></article>{{end}}</div>
+</section>
+<section class="p4-panel"><div class="p4-heading"><h2>Oxirgi urinishlar</h2><span>Shaxsiy tarix</span></div>
+{{if .History}}<div class="p4-scroll"><table class="p4-table"><thead><tr><th>Videodars</th><th>Natija</th><th>Foiz</th><th>Sana (UTC)</th></tr></thead><tbody>{{range .History}}<tr><td>{{.Title}}</td><td>{{.Correct}} / {{.Total}}</td><td><strong>{{.Percent}}%</strong></td><td>{{.Date}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="p4-empty">Hali test ishlamagansiz. Birinchi videodars testini boshlang.</p>{{end}}
+</section>
+<p class="p4-footnote">Qoralamaga o'tkazilgan test natijalari tarixda saqlanadi, ammo jami ballga qo'shilmaydi.</p>
+</main></body></html>

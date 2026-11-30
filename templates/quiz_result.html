@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITube - Test natijasi</title><link rel="stylesheet" href="/static/quiz.css"><link rel="stylesheet" href="/static/progression.css?v=1"></head>
+<body><main class="page"><section class="panel result"><p class="overline">Test natijasi</p>
+<h1>{{.Title}}</h1><div class="score">{{.Percent}}%</div>
+<p><strong>{{.Correct}}</strong> / {{.Total}} ta to'g'ri javob.</p>
+<div class="actions"><a class="button subtle" href="/progress">Ball va yutuqlar</a><a class="button subtle" href="/ranking">Reyting</a><a class="button" href="/quiz/{{.QuizID}}">Qayta ishlash</a>
+<a class="button subtle" href="/video/{{.Slug}}">Videodarsga qaytish</a></div>
+</section></main></body></html>
