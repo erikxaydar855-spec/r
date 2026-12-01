@@ -1,0 +1,33 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Savol {{.Number}} — Matematik chaqqonlik</title><link rel="stylesheet" href="/static/math_game.css?v=1"></head>
+<body class="mg"><div class="mg-wrap mg-narrow"><nav class="mg-nav"><a href="/games/math">← O‘yinlar</a><strong>✦ Matematik chaqqonlik</strong><span>ITube</span></nav>
+<main class="mg-card mg-play"><div class="mg-play-top"><span class="mg-kicker">{{if .IsClass}}{{.Game.StudentName}}{{else}}{{.Game.Grade}}-sinf{{end}}</span>
+<span class="mg-timer" id="timer" role="timer" aria-live="off">02:00</span></div>
+<div class="mg-progress-label"><span>{{.Number}} / {{.Total}}-savol</span><span>{{.Game.Correct}} ta to‘g‘ri</span></div>
+<div class="mg-progress"><div style="width:{{.Percent}}%"></div></div>
+<p class="mg-question-hint">To‘g‘ri javobni tanlang</p><h1 class="mg-question">{{.Question.Body}}</h1>
+<form action="/games/math/answer" method="post" id="answer-form"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="id" value="{{.Game.ID}}"><input type="hidden" name="position" value="{{.Question.Position}}">
+<div class="mg-answers"><button type="submit" name="answer" value="A"><span>A</span>{{.Question.A}}</button><button type="submit" name="answer" value="B"><span>B</span>{{.Question.B}}</button><button type="submit" name="answer" value="C"><span>C</span>{{.Question.C}}</button><button type="submit" name="answer" value="D"><span>D</span>{{.Question.D}}</button></div></form>
+<p class="mg-tip">Har bir javob darhol serverda tekshiriladi. Vaqt tugasa, mavjud natijangiz saqlanadi.</p>
+</main></div>
+<script>
+(function(){
+  const deadline = {{.DeadlineMS}};
+  const el = document.getElementById('timer');
+  const form = document.getElementById('answer-form');
+  let expired = false, submitted = false;
+  form.addEventListener('submit', function(evt){
+    if (expired || submitted) { evt.preventDefault(); return; }
+    submitted = true;
+    form.querySelectorAll('button').forEach(function(b){b.style.pointerEvents='none';});
+  });
+  function tick(){
+    const left = Math.max(0, Math.ceil((deadline-Date.now())/1000));
+    el.textContent = String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+    if(left<=15)el.classList.add('mg-urgent');
+    if(left===0&&!expired){expired=true;form.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+      window.location.replace('/games/math/play?id={{.Game.ID}}');}
+  }
+  tick();setInterval(tick,250);
+})();
+</script></body></html>

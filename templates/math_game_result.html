@@ -1,0 +1,10 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O‘yin natijasi — ITube</title><link rel="stylesheet" href="/static/math_game.css?v=1"></head>
+<body class="mg"><div class="mg-wrap mg-narrow"><nav class="mg-nav"><a href="/">← ITube</a><strong>✦ Matematik chaqqonlik</strong><a href="/games/math">Barcha o‘yinlar</a></nav>
+<main class="mg-card mg-result"><div class="mg-medal">{{if ge .Percent 80}}🏆{{else if ge .Percent 50}}🌟{{else}}💪{{end}}</div>
+<span class="mg-kicker">O‘YIN NATIJASI</span><h1>{{if .Expired}}Vaqt yakunlandi{{else}}Ajoyib, o‘yin tugadi!{{end}}</h1>
+{{if .IsClass}}<p>{{.Game.StudentName}} · {{.Game.Grade}}-sinf</p>{{else}}<p>{{.Game.Grade}}-sinf darajasi</p>{{end}}
+<div class="mg-big-score">{{.Game.Correct}} <span>/ {{.Total}}</span></div><div class="mg-grade-tag">{{.Percent}}% to‘g‘ri javob</div>
+<p class="mg-info">Natija saqlandi. {{if .IsClass}}U sinf o‘quvchisiga tegishli, shaxsiy reytingga qo‘shilmaydi.{{else}}O‘yin ballari videodars testlari reytingidan alohida saqlanadi.{{end}}</p>
+<a class="mg-primary mg-link-btn" href="/games/math">Yana o‘ynash →</a><a class="mg-secondary" href="/">Videodarslarga qaytish</a>
+</main></div></body></html>

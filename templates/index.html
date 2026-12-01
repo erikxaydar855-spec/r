@@ -177,6 +177,9 @@
   </div>
 </nav>
 
+{{if or (eq .Role "user") (eq .Role "class")}}
+<div style="max-width:1180px;margin:18px auto 0;padding:0 18px"><a href="/games" style="display:inline-flex;background:linear-gradient(100deg,#4d61d3,#7c57d8);color:white;padding:12px 20px;border-radius:13px;text-decoration:none;font-weight:800;box-shadow:0 8px 18px #5864d634">🎮 ITube o‘yinlari — 3 ta o‘yin →</a></div>
+{{end}}
 {{if eq .Role "class"}}
 <div style="max-width:1180px;margin:18px auto 0;padding:0 18px"><a href="/class/quizzes" style="display:inline-flex;background:#e8f1ff;color:#1946a3;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:750">Sinf testlari va o‘quvchilar natijalari &rarr;</a></div>
 {{end}}

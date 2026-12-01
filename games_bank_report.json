@@ -1,0 +1,19 @@
+{
+  "total": 9000,
+  "per_game": {
+    "field": 3000,
+    "rope": 3000,
+    "mouse": 3000
+  },
+  "subjects": [
+    "Matematika",
+    "Ona tili",
+    "Ingliz tili",
+    "Tabiiy fanlar",
+    "Informatika"
+  ],
+  "grade_subject_min": 85,
+  "grade_subject_max": 86,
+  "uncompressed_bytes": 2706618,
+  "retries": 574
+}

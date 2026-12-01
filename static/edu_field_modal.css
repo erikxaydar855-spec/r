@@ -1,0 +1,87 @@
+/* ITube Phase 5 - Bilimlar maydoni question overlay.
+   Only applied to field mode. The board remains visible behind the modal. */
+.eg-field-overlay {
+  position:fixed; inset:0; z-index:90; display:grid; place-items:center;
+  padding:clamp(12px,3vw,34px); isolation:isolate; overflow-y:auto;
+}
+.eg-field-backdrop {
+  position:fixed; inset:0; z-index:-1;
+  background:rgba(8,18,55,.71); backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.eg-field-dialog {
+  position:relative; z-index:1; width:min(850px,100%);
+  max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);
+  overflow-y:auto; overscroll-behavior:contain;
+  background:#fff; border:2px solid #c7d4ff; border-radius:25px;
+  box-shadow:0 28px 100px rgba(4,12,47,.48),0 0 0 7px rgba(255,255,255,.12);
+  animation:egFieldModalEnter .32s cubic-bezier(.2,.82,.24,1) both;
+}
+.eg-field-dialog-head {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:10px; padding:17px 26px;
+  color:#fff; background:linear-gradient(115deg,#3255d7,#6548cf);
+}
+.eg-field-round-tag {
+  font-size:13px; font-weight:950; letter-spacing:.5px;
+  background:rgba(255,255,255,.17); border:1px solid rgba(255,255,255,.28);
+  padding:8px 13px; border-radius:999px;
+}
+.eg-field-subject{font-size:12px;font-weight:800;opacity:.96}
+.eg-field-instruction {
+  padding:12px 20px 0; text-align:center; color:#7281a5;
+  font-size:12px; font-weight:800;
+}
+.eg-question-box--popup {
+  border:0!important; margin:0!important; border-radius:0!important;
+  box-shadow:none!important; padding:18px 28px 25px!important;
+  background:#fff;
+}
+.eg-question-box--popup h2 {
+  margin:22px auto 28px; font-size:clamp(24px,4.5vw,40px);
+  color:#182f67; line-height:1.27;
+}
+.eg-question-box--popup .eg-answers--grid {gap:12px}
+.eg-question-box--popup .eg-answers button {
+  background:#f6f8ff; border:2px solid #dfe7fa;
+  border-radius:15px; min-height:64px; font-size:16px;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.eg-question-box--popup .eg-answers button:hover:not(:disabled),
+.eg-question-box--popup .eg-answers button:focus-visible {
+  background:#eaf0ff; border-color:#718df4; box-shadow:0 5px 15px #1d33821c;
+  outline-offset:2px;
+}
+.eg-question-box--popup .eg-answers button:disabled {cursor:default;opacity:.68}
+.eg-question-box--popup .eg-answers button.eg-picked-answer {
+  background:#e3ecff;border-color:#5070dc;opacity:1;
+}
+.eg-field-result {
+  min-height:1px; padding:0 24px; font-size:16px;
+  font-weight:950; text-align:center; color:#276a53;
+}
+.eg-field-result.is-visible{padding:0 24px 20px;min-height:26px}
+.eg-field-result.is-wrong{color:#a54f45}
+.eg-field-overlay.is-resolving .eg-field-dialog {
+  animation:egFieldModalExit .26s ease-in forwards;
+}
+@keyframes egFieldModalEnter {
+  from {opacity:0;transform:translateY(30px) scale(.93)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes egFieldModalExit {
+  to {opacity:0;transform:translateY(-16px) scale(.98)}
+}
+@media(max-width:600px) {
+  .eg-field-overlay{padding:8px;align-items:center}
+  .eg-field-dialog{border-radius:19px;max-height:calc(100vh - 16px)}
+  .eg-field-dialog-head{padding:14px 15px}
+  .eg-field-instruction{font-size:11px;padding:10px 10px 0}
+  .eg-question-box--popup{padding:12px 14px 20px!important}
+  .eg-question-box--popup h2{font-size:25px;margin:17px auto 21px}
+  .eg-question-box--popup .eg-answers--grid{grid-template-columns:1fr;gap:9px}
+  .eg-question-box--popup .eg-answers button{min-height:51px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .eg-field-dialog,.eg-field-overlay.is-resolving .eg-field-dialog{animation:none}
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematik chaqqonlik — ITube</title><link rel="stylesheet" href="/static/math_game.css?v=1"></head>
+<body class="mg"><div class="mg-wrap">
+<nav class="mg-nav"><a href="/">← ITube</a><strong>✦ Matematik chaqqonlik</strong><a href="/games/math">O‘yinlar</a></nav>
+<header class="mg-hero"><div><span class="mg-kicker">ITUBE · 5-BOSQICH</span><h1>Bilimingni <span>o‘yinda sinab ko‘r!</span></h1>
+<p>10 ta misol, 2 daqiqa, 4 ta variant. Har safar yangi savollar!</p>
+<div class="mg-pills"><span>🧠 1–7-sinf</span><span>⏱ 120 soniya</span><span>🎯 10 ta savol</span></div></div>
+<div class="mg-hero-art" aria-hidden="true"><div class="mg-float a">8 × 7</div><div class="mg-float b">−12 ÷ 3</div><div class="mg-main-icon">∑</div><div class="mg-float c">+ 42</div></div></header>
+<main class="mg-grid"><section class="mg-card"><div class="mg-card-head"><span class="mg-icon">🚀</span><div><h2>O‘yinni boshlash</h2><p>Birinchi savolga tayyormisan?</p></div></div>
+{{if .IsClass}}
+<p class="mg-info">Sinf rejimi: o‘qituvchi o‘quvchini tanlaydi. Har bir bolaning natijasi alohida saqlanadi, shaxsiy reytingga qo‘shilmaydi.</p>
+{{if .Students}}<form action="/games/math/start" method="post"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<label for="student">O‘quvchini tanlang</label><select name="student_id" id="student" required><option value="">O‘quvchini tanlang</option>{{range .Students}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+<div class="mg-grade-tag">{{.Grade}}-sinf darajasi · 10 ta savol</div><button class="mg-primary" type="submit">O‘yinni boshlash →</button></form>
+{{else}}<p class="mg-info">Avval sinfga o‘quvchilar qo‘shing.</p>{{end}}
+{{else}}
+<form action="/games/math/start" method="post"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+<label for="grade">Qaysi sinf darajasini tanlaysan?</label><select name="grade" id="grade" required>{{range $g := .Grades}}<option value="{{$g}}">{{$g}}-sinf</option>{{end}}</select>
+<div class="mg-grade-tag">O‘yindagi ballar video-test reytingidan alohida saqlanadi.</div><button class="mg-primary" type="submit">O‘yinni boshlash →</button></form>
+{{end}}</section>
+<section class="mg-card"><div class="mg-card-head"><span class="mg-icon">🏅</span><div><h2>Oxirgi natijalar</h2><p>Yaqinda o‘tkazilgan o‘yinlar</p></div></div>
+{{if .History}}<div class="mg-history">{{range .History}}<a class="mg-history-row" href="/games/math/play?id={{.ID}}"><div><b>{{if .Student}}{{.Student}}{{else}}{{.Grade}}-sinf{{end}}</b><small>{{.Grade}}-sinf · {{if .Finished}}Yakunlangan{{else}}Jarayonda{{end}}</small></div><span>{{.Correct}} / 10</span></a>{{end}}</div>
+{{else}}<div class="mg-empty">Hali natijalar yo‘q. Birinchi o‘yinni boshlang!</div>{{end}}
+</section></main><footer class="mg-footer">ITube · bilimni o‘yin orqali mustahkamlaymiz</footer>
+</div></body></html>

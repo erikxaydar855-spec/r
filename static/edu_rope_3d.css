@@ -1,0 +1,22 @@
+/* ITube: Three.js tug-of-war. Legacy illustrated stage stays available as CDN/WebGL fallback. */
+.eg-rope-arena {isolation:isolate;min-height:405px;}
+.eg-rope-3d-stage {display:none;position:relative;width:100%;height:440px;overflow:hidden;background:linear-gradient(180deg,#aedaf6 0%,#8bc9ed 56%,#9dd09d 57%,#71b377 100%)}
+.eg-rope-3d-stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;}
+.eg-rope-arena.is-rope-three-ready .eg-arena-sky,
+.eg-rope-arena.is-rope-three-ready .eg-rope-scene,
+.eg-rope-arena.is-rope-three-ready .eg-arena-ground{display:none;}
+.eg-rope-arena.is-rope-three-ready .eg-rope-3d-stage{display:block;}
+.eg-rope-3d-label{position:absolute;z-index:3;top:18px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.8);border-radius:30px;box-shadow:0 5px 17px rgba(27,51,92,.13);padding:9px 14px;font-size:13px;font-weight:900;color:#264d9d;max-width:39%;overflow-wrap:anywhere;pointer-events:none;}
+.eg-rope-3d-label--left{left:16px}.eg-rope-3d-label--right{right:16px;color:#b3552f;}
+.eg-rope-3d-dot{width:10px;height:10px;display:inline-block;background:#4267e5;border-radius:100%;margin-right:7px}
+.eg-rope-3d-label--right .eg-rope-3d-dot{background:#ec7848}
+.eg-rope-3d-help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#fffdebcf;color:#5a6d67;padding:7px 15px;border-radius:24px;font-weight:850;font-size:12px;white-space:nowrap;pointer-events:none;}
+.eg-rope-resync{margin-top:12px;background:#405fc8;color:white;padding:10px 13px;border:0;border-radius:10px;font-size:13px;cursor:pointer}
+.eg-answers button:disabled {cursor:wait;opacity:.65}
+@media(max-width:680px){.eg-rope-arena{min-height:305px}.eg-rope-3d-stage{height:320px}.eg-rope-3d-label{font-size:10px;padding:7px 9px;top:8px;max-width:42%}.eg-rope-3d-label--left{left:8px}.eg-rope-3d-label--right{right:8px}.eg-rope-3d-help{font-size:10px;bottom:9px;max-width:85%;white-space:normal;text-align:center;}}
+@media(prefers-reduced-motion:reduce){.eg-rope-3d-stage,.eg-rope-3d-label{animation:none}}
+
+/* V2: keep a generously sized uninterrupted Three.js arena for a legible physical pull. */
+.eg-rope-3d-stage canvas { display:block; user-select:none; }
+.eg-rope-3d-label { backdrop-filter:blur(8px); }
+.eg-rope-arena.is-rope-three-ready .eg-rope-scene { display:none; }

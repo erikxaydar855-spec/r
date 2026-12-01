@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18244c"><title>ITube Games — 3 ta ta'limiy o'yin</title><link rel="stylesheet" href="/static/edu_games.css?v=3"></head>
+<body class="eg eg--hub"><div class="eg-shell">
+<nav class="eg-nav"><a href="/">← ITube</a><b>ITUBE <span>PLAY</span></b><span>5-bosqich · o‘yin maydoni</span></nav>
+<header class="eg-hero"><div class="eg-hero-inner"><span class="eg-eyebrow">O‘QITUVCHI VA O‘QUVCHILAR UCHUN</span><h1>Bilimni <em>o‘yinga aylantir!</em></h1><p>Fan va sinfni tanlang. Savollarga javob bering, jamoangiz bilan g‘alaba qozoning va yig‘ilgan ballarni saqlang.</p><div class="eg-metrics"><span>🎮 3 xil o‘yin</span><span>📚 5 ta fan</span><span>🎓 1–7-sinf</span><span>🧠 9000 savol</span></div></div><div class="eg-hero-scene" aria-hidden="true"><div class="eg-orb eg-orb--1">?</div><div class="eg-orb eg-orb--2">★</div><div class="eg-orb eg-orb--3">3</div></div></header>
+<main><h2 class="eg-section-heading">O‘yinlar arenasi</h2><div class="eg-catalog">
+{{range .Modes}}
+<article class="eg-mode-card eg-mode--{{.Code}}"><div class="eg-mode-visual"><span>{{.Icon}}</span><i></i><i></i></div><span class="eg-chip">3000 ta savol</span><h3>{{.Name}}</h3><p>{{.Info}}</p><a class="eg-mode-link" href="#start-{{.Code}}">O‘yinni sozlash <span aria-hidden="true">↗</span></a></article>
+{{end}}
+</div>
+<section class="eg-config"><div class="eg-section-row"><h2 class="eg-section-heading">O‘yinni sozlash</h2><p>Har bir o‘yinda fan va sinfga mos savollar tushadi.</p></div><div class="eg-start-grid">
+{{range .Modes}}
+<form class="eg-start-card" id="start-{{.Code}}" method="post" action="/games/start"><input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="mode" value="{{.Code}}"><div class="eg-start-head"><span class="eg-start-icon">{{.Icon}}</span><div><h3>{{.Name}}</h3><small>{{if eq .Code "field"}}Navbatli jamoalar bellashuvi{{else if eq .Code "rope"}}Ikki o‘quvchi dueli{{else}}Bitta o‘quvchi · 5 soniya{{end}}</small></div></div>
+<label for="subject-{{.Code}}">Fan</label><select id="subject-{{.Code}}" name="subject" required>{{range $.Subjects}}<option value="{{.}}">{{.}}</option>{{end}}</select>
+{{if $.IsClass}}<div class="eg-class-grade">🎓 {{$.Grade}}-sinf · sinf kabineti</div>{{else}}<label for="grade-{{.Code}}">Sinf darajasi</label><select id="grade-{{.Code}}" name="grade" required>{{range $.Grades}}<option value="{{.}}">{{.}}-sinf</option>{{end}}</select>{{end}}
+{{if eq .Code "field"}}<label for="rounds-{{.Code}}">Nechta savol ochilsin?</label><select id="rounds-{{.Code}}" name="round_count" required><option value="10">10 ta — tezkor</option><option value="15">15 ta — qisqa</option><option value="20">20 ta — o‘rtacha</option><option value="25">25 ta — katta turnir</option></select><div class="eg-setting-hint">💠 Ko‘k va to‘q sariq jamoalar navbatma-navbat katak ochadi.</div>
+{{else if eq .Code "rope"}}
+{{if $.IsClass}}<label for="first-{{.Code}}">1-o‘quvchi</label><select id="first-{{.Code}}" name="student1_id" required><option value="">O‘quvchini tanlang</option>{{range $.Students}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select><label for="second-{{.Code}}">2-o‘quvchi</label><select id="second-{{.Code}}" name="student2_id" required><option value="">O‘quvchini tanlang</option>{{range $.Students}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select><div class="eg-setting-hint">🧑 Qahramon ko‘rinishi o‘quvchining bazadagi jinsi bo‘yicha tanlanadi.</div>
+{{else}}<label>1-o‘yinchi</label><input name="player1" maxlength="40" placeholder="Ism"><label>2-o‘yinchi</label><input name="player2" maxlength="40" placeholder="Ism"><div class="eg-setting-hint">Shaxsiy rejimda qahramonlar neytral ko‘rinadi.</div>{{end}}
+{{else}}
+{{if $.IsClass}}<label for="first-{{.Code}}">O‘quvchi</label><select id="first-{{.Code}}" name="student1_id" required><option value="">O‘quvchini tanlang</option>{{range $.Students}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>{{end}}<div class="eg-setting-hint">🐭 Sichqoncha 5 soniya ko‘rinadi. To‘g‘ri javob uchun bir ochko!</div>
+{{end}}<button type="submit" class="eg-primary">Boshlash <span>→</span></button>
+</form>
+{{end}}
+</div></section>
+<section class="eg-history"><div class="eg-section-row"><h2 class="eg-section-heading">Natijalar va ballar</h2><p>Ma’lumotlar PostgreSQL'da saqlanadi, mobil qurilmalarda ham ko‘rinadi.</p></div>
+{{if .IsClass}}
+<div class="eg-leaderboard"><h3>🏅 O‘quvchilarning jamg‘argan ballari</h3>{{if .StudentScores}}<div class="eg-stats-grid">{{range .StudentScores}}<div class="eg-stat-item"><span class="eg-stat-avatar eg-stat-avatar--{{.Avatar}}">{{if eq .Avatar "girl"}}👧{{else if eq .Avatar "boy"}}👦{{else}}🧑{{end}}</span><span class="eg-stat-name">{{.Name}}<small>{{.Games}} ta o‘yin</small></span><b>{{.Total}} <small>ball</small></b></div>{{end}}</div>{{else}}<p>O‘quvchilar qo‘shilganda shu yerda chiqadi.</p>{{end}}</div>
+{{else}}<div class="eg-personal-total"><span>✨ Mening yig‘ilgan ballarim</span><strong>{{.MyPoints}}</strong></div>{{end}}
+<h3 class="eg-history-title">Oxirgi o‘yinlar</h3>{{if .History}}<div class="eg-history-list">{{range .History}}<a href="/games/play?run={{.ID}}"><span><strong>{{if eq .Mode "field"}}🎲 Bilimlar maydoni{{else if eq .Mode "rope"}}🪢 Arqon jangi{{else}}🐭 Bilim sichqonchasi{{end}}</strong><small>{{.Subject}} · {{.Grade}}-sinf · {{.Total}} ta savol</small></span><b>{{.Score1}}{{if ne .Mode "mouse"}} : {{.Score2}}{{end}}</b><span class="eg-history-state">{{if .Finished}}Yakunlangan{{else}}Davom ettirish →{{end}}</span></a>{{end}}</div>{{else}}<p class="eg-empty">Natijalar bu yerda ko‘rinadi. Birinchi o‘yiningizni boshlang!</p>{{end}}
+</section></main><footer>ITube · qiziqarli bilim, haqiqiy natija</footer></div></body></html>

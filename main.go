@@ -342,6 +342,12 @@ func main() {
 	if err := ensureClassQuizSchema(db); err != nil {
 		log.Fatal(err)
 	}
+	if err := ensureMathGameSchema(db); err != nil {
+		log.Fatal(err)
+	}
+	if err := ensureEduGamesSchema(db); err != nil {
+		log.Fatal(err)
+	}
 	if err := ensureAccountSchema(db); err != nil {
 		log.Fatal(err)
 	}
@@ -710,6 +716,13 @@ func (a *App) routes() http.Handler {
 	r.Post("/admin/quizzes/question/edit", a.quizAdminEditQuestion)
 	r.Post("/admin/quizzes/publish", a.quizAdminSetPublished)
 	r.Get("/quiz/result/{id}", a.quizResultPage)
+	r.Get("/games", a.eduGameHub)
+	r.Get("/games/", a.eduGameHub)
+	r.Get("/games/math", a.eduGameHub) // legacy link to the full game library
+	r.Post("/games/start", a.eduGameStart)
+	r.Get("/games/play", a.eduGamePlay)
+	r.Post("/games/tile", a.eduGameTile)
+	r.Post("/games/answer", a.eduGameAnswer)
 	r.Get("/progress", a.phase4ProgressPage)
 	r.Get("/ranking", a.phase4RankingPage)
 	r.Get("/quiz/{id}", a.quizTakePage)
